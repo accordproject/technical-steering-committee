@@ -1,0 +1,112 @@
+# Accord Project maintainer registry: the source of truth for who maintains what.
+#
+# Policy (requirements, responsibilities, process): MAINTAINERS.md.
+# Change this file only by a pull request that links the approving issue.
+# GitHub teams, CODEOWNERS and tooling (e.g. virtual-agent-org config/people.yaml)
+# follow this file, not the other way round.
+#
+# Each area:
+#   team         GitHub team that holds write access and is named in CODEOWNERS.
+#                Each is a child of @accordproject/maintainers, so mentioning
+#                @accordproject/maintainers still reaches every maintainer.
+#                Teams are created and filled by Tools/maintainers/sync-teams.rb.
+#   repos        repositories in the area (github.com/accordproject/<repo>)
+#   maintainers  active maintainers: github login, name, since (YYYY-MM or "unknown"),
+#                approved (link to the nomination issue or TSC minutes, when known)
+#   emeritus     former maintainers, credited; no write access
+#
+# DRAFT 2026-12-02: seeded from virtual-agent-org config/people.yaml and the
+# MAINTAINERS.md files in each repository. Every "TODO" needs confirming by the
+# TSC before this file is adopted; see the audit notes in the adopting PR.
+
+areas:
+  concerto:
+    team: maintainers-concerto
+    repos:
+      - concerto
+      - concerto-cli
+      - concerto-codegen
+      - concerto-conformance
+      - concerto-docs
+      - concerto-dotnet
+      - concerto-metamodel
+      - concerto-playground
+      - concerto-rust
+      - concerto-tree-sitter
+      - concerto-validate-rs
+      - zed-concerto
+      - vscode-web-extension
+    maintainers:
+      - { github: mttrbrts, name: Matt Roberts, since: unknown }
+      - { github: dselman, name: Dan Selman, since: unknown }
+      - { github: jonathan-casey, name: Jonathan Casey, since: unknown }
+      - { github: ekarademir, name: Ertugrul Karademir, since: unknown }
+      - { github: jamieshorten, name: Jamie Shorten, since: unknown }
+      - { github: sanketshevkar, name: Sanket Shevkar, since: unknown }
+      - { github: DianaLease, name: Diana Lease, since: unknown }
+      - { github: stefanblaginov, name: Stefan Blaginov, since: unknown }
+    emeritus:
+      - { github: jeromesimeon, name: Jerome Simeon }
+      - { github: sstone1, name: Simon Stone }
+
+  templates:
+    team: maintainers-templates
+    repos:
+      - template-engine
+      - template-archive
+      - template-playground
+      - template-cli
+      - template-compiler
+      - cicero-template-library
+      - markdown-transform
+      - web-components
+      - models
+    maintainers:
+      - { github: mttrbrts, name: Matt Roberts, since: unknown }
+      - { github: dselman, name: Dan Selman, since: unknown }
+      - { github: sanketshevkar, name: Sanket Shevkar, since: unknown }   # people.yaml: template-archive
+      - { github: niallroche, name: Niall Roche, since: unknown }
+      # Candidate: TheCelestial25 (Priyanshu), to be nominated under MAINTAINERS.md
+
+  apap:
+    team: maintainers-apap
+    repos:
+      - apap
+    maintainers:
+      - { github: dselman, name: Dan Selman, since: 2022-12 }   # created apap
+      - { github: mttrbrts, name: Matt Roberts, since: 2025-04 }
+      - { github: niallroche, name: Niall Roche, since: unknown }
+
+  community:
+    team: maintainers-community
+    repos:
+      - techdocs
+      - technical-steering-committee
+      - governance
+      - .github
+      - skills
+      - virtual-agent-org
+      - pr-triage-board-bot
+      - vimeo-summary
+      - org-metrics-dashboard
+    # Every TSC member (README.md) is a maintainer of this area.
+    maintainers:
+      - { github: mttrbrts, name: Matt Roberts, since: unknown }
+      - { github: dselman, name: Dan Selman, since: unknown }
+      - { github: tbrooke, name: Tom Brooke, since: unknown }
+      - { github: martinhalford, name: Martin Halford, since: unknown }
+      - { github: DianaLease, name: Diana Lease, since: unknown }
+      - { github: niallroche, name: Niall Roche, since: unknown }
+      - { github: jonathan-casey, name: Jonathan Casey, since: unknown }
+
+# Repositories in no area yet (labs, demos, archived-in-practice). TODO: assign or archive.
+unassigned:
+  - demo-template
+  - lab-concerto-graph
+  - lab-concerto-uischema-sample
+  - lab-contract-design
+  - labs-cicero-classify
+  - labs-cicero-classify-api
+  - org.accordproject.fpml.ecore
+  - vscode-extension
+  - whitepaper-2024
