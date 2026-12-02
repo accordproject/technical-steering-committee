@@ -12,11 +12,11 @@ Meeting notes are tracked as comments on [issues](https://github.com/accordproje
 
 - [Tom Brooke](https://github.com/tbrooke) - Brooke and Sons LLC
 - [Jonathan Casey](https://github.com/jonathan-casey) - DocuSign
-- [Martin Halford](https://github.com/martinhalford) - beNEXT
+- [Martin Halford](https://github.com/martinhalford) - Computershare
 - [Diana Lease](https://github.com/dianalease) - DocuSign
 - [Matt Roberts](https://github.com/mttrbrts) (Chair) - DocuSign
-- [Niall Roche](https://github.com/niallroche) - University College London
-- [Dan Selman](https://github.com/dselman) - DocuSign
+- [Niall Roche](https://github.com/niallroche) - The Building Blocks & University College London
+- [Dan Selman](https://github.com/dselman) - Meta
 
 ### Maintainers
 
