@@ -73,6 +73,8 @@ areas:
     repos:
       - apap
     maintainers:
+      - { github: dselman, name: Dan Selman, since: 2022-12 }   # created apap
+      - { github: mttrbrts, name: Matt Roberts, since: 2025-04 }
       - { github: niallroche, name: Niall Roche, since: unknown }
 
   community:
