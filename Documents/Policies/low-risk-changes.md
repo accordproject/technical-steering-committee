@@ -19,8 +19,11 @@ A pull request is low risk when all of these hold:
    `website/`) and tests (`test/`, `tests/`, `__tests__/`, `*.test.*`, `*.spec.*`).
    The canonical list is `risk.low_paths` in virtual-agent-org's `config/review.yaml`.
 2. **It is small:** 100 changed lines or fewer.
-3. **It touches none of these, wherever they are:** guidance for reviewers and agents
-   (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `REVIEWING.md`), `SECURITY.md`,
+3. **It touches none of these, wherever they are and however they are spelt:**
+   instructions for AI agents (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `SKILL.md`,
+   `llms.txt`, and folders such as `.claude/`, `.agents/` and `.cursor/`), because a
+   malicious prompt in one reaches every agent that later works on the repository;
+   guidance for reviewers (`CONTRIBUTING.md`, `REVIEWING.md`); `SECURITY.md`,
    `GOVERNANCE.md`, `MAINTAINERS.md`, `CODEOWNERS`, licences and notices, anything
    under `.github/`, dependency manifests and lock files, build, test-runner and release
    configuration, and scripts.
