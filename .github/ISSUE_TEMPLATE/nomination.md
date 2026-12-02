@@ -1,6 +1,6 @@
 ---
-name: Nomination
-about: Suggest a nominee for this TSC
+name: TSC nomination
+about: Nominate someone for election to the Technical Steering Committee (for maintainers, use Maintainer nomination)
 title: "[NOMINATION]: Year and Name"
 labels: Election
 assignees: ''
