@@ -8,7 +8,7 @@ The Chair of the Accord Project’s Technical Steering Committee (TSC) is listed
 
 ## Maintainers
 
-Maintainers, and how to become one, are set out in [MAINTAINERS.md](MAINTAINERS.md). The list of maintainers for each project area is [maintainers.yaml](maintainers.yaml).
+Maintainers, and how to become one, are set out in the [maintainer policy](https://github.com/accordproject/governance/blob/main/policies/maintainers.md). The list of maintainers for each project area is [maintainers.yaml](maintainers.yaml).
 
 Earlier versions of this file listed *Committers*. That role is now called *Maintainer*.
 

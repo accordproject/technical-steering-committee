@@ -20,5 +20,5 @@ Meeting notes are tracked as comments on [issues](https://github.com/accordproje
 
 ### Maintainers
 
-How to become a maintainer, and what maintainers do: [MAINTAINERS.md](MAINTAINERS.md).
+How to become a maintainer, and what maintainers do: the [maintainer policy](https://github.com/accordproject/governance/blob/main/policies/maintainers.md).
 Who maintains each project area: [maintainers.yaml](maintainers.yaml).
