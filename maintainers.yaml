@@ -1,6 +1,7 @@
 # Accord Project maintainer registry: the source of truth for who maintains what.
 #
-# Policy (requirements, responsibilities, process): MAINTAINERS.md.
+# Policy (requirements, responsibilities, process): governance/policies/maintainers.md,
+# https://github.com/accordproject/governance/blob/main/policies/maintainers.md
 # Change this file only by a pull request that links the approving issue.
 # GitHub teams, CODEOWNERS and tooling (e.g. virtual-agent-org config/people.yaml)
 # follow this file, not the other way round.
@@ -69,7 +70,7 @@ areas:
       - { github: dselman, name: Dan Selman, since: unknown }
       - { github: sanketshevkar, name: Sanket Shevkar, since: unknown }   # people.yaml: template-archive
       - { github: niallroche, name: Niall Roche, since: unknown }
-      # Candidate: TheCelestial25 (Priyanshu), to be nominated under MAINTAINERS.md
+      # Candidate: TheCelestial25 (Priyanshu), to be nominated under the maintainer policy
 
   apap:
     team: maintainers-apap
