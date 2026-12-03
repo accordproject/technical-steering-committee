@@ -10,7 +10,10 @@
 #                Each is a child of @accordproject/maintainers, so mentioning
 #                @accordproject/maintainers still reaches every maintainer.
 #                Teams are created and filled by Tools/maintainers/sync-teams.rb.
-#   repos        repositories in the area (github.com/accordproject/<repo>)
+#   repos        repositories in the area (github.com/accordproject/<repo>).
+#                A repository may be listed in more than one area, for example a
+#                React frontend in both its home area and `frontend`; each area's
+#                team then has write access to it.
 #   maintainers  active maintainers: github login, name, since (YYYY-MM or "unknown"),
 #                approved (link to the nomination issue or TSC minutes, when known)
 #   emeritus     former maintainers, credited; no write access
@@ -98,6 +101,20 @@ areas:
       - { github: DianaLease, name: Diana Lease, since: unknown }
       - { github: niallroche, name: Niall Roche, since: unknown }
       - { github: jonathan-casey, name: Jonathan Casey, since: unknown }
+
+  frontend:
+    team: maintainers-frontend
+    repos:
+      - concerto-playground
+      - concerto-docs
+      - techdocs
+      - template-playground
+      - web-components
+    maintainers:
+      - { github: DianaLease, name: Diana Lease, since: unknown }
+      - { github: sanketshevkar, name: Sanket Shevkar, since: unknown }
+      - { github: mttrbrts, name: Matt Roberts, since: unknown }
+      - { github: dselman, name: Dan Selman, since: unknown }
 
 # Repositories in no area yet (labs, demos, archived-in-practice). TODO: assign or archive.
 unassigned:
