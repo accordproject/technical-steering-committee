@@ -7,10 +7,16 @@ if(!process.env['GITHUB_PAT']) {
 // Automation accounts that GitHub reports as ordinary users rather than bots
 const AUTOMATION_ACCOUNTS = ['claude', 'mttrbrts-agent', 'snyk-bot'];
 
+// People whose contributions the tool cannot find
+const ADDITIONAL_CONTRIBUTORS = [
+  'uchibeke' // Worked on the code that became concerto-ui before it was forked
+];
+
 /**
- * Fetch every page of a GitHub API list
+ * Fetch every page of a GitHub API list. Set key if the list is a property of
+ * the response.
  */
-async function getAll(path: string): Promise<any[]> {
+async function getAll(path: string, key?: string): Promise<any[]> {
   const items = [];
   const separator = path.includes('?') ? '&' : '?';
   for (let page = 1; ; page++) {
@@ -27,7 +33,8 @@ async function getAll(path: string): Promise<any[]> {
     if (!response.ok) {
       throw new Error(`GET ${path} failed: ${response.status} ${response.statusText}`);
     }
-    const batch = await response.json();
+    const body = await response.json();
+    const batch = key ? body[key] : body;
     items.push(...batch);
     if (batch.length < 100) {
       return items;
@@ -44,16 +51,40 @@ async function getRepoContributors(repo: string) {
 }
 
 /**
- * Get the logins of the authors and co-authors of every commit on the default
- * branch. The contributors API does not include co-authors.
+ * Get the hashes of the commits in a fork that are not in its original project
  */
-async function getRepoCommitAuthors(repo: string): Promise<string[]> {
-  const query = `query($repo: String!, $cursor: String) {
+async function getForkCommits(repo: any): Promise<Set<string>> {
+  const response = await fetch(`https://api.github.com/repos/${repo.full_name}`, {
+    method: "GET",
+    headers: {
+      Authorization: `token ${process.env['GITHUB_PAT']}`
+    }
+  });
+  if (!response.ok) {
+    throw new Error(`GET ${repo.full_name} failed: ${response.status} ${response.statusText}`);
+  }
+  const { parent } = await response.json();
+  const base = `${parent.owner.login}:${encodeURIComponent(parent.default_branch)}`;
+  const head = encodeURIComponent(repo.default_branch);
+  const commits = await getAll(`repos/${repo.full_name}/compare/${base}...${head}`, 'commits');
+  return new Set(commits.map(c => c.sha));
+}
+
+/**
+ * Get the logins of the authors and co-authors of the commits on the default
+ * branch. The contributors API does not include co-authors.
+ * For a fork, only count commits made since it was forked that are not in the
+ * original project, because a fork includes the original project's history.
+ */
+async function getRepoCommitAuthors(repo: any): Promise<string[]> {
+  const forkCommits = repo.fork ? await getForkCommits(repo) : null;
+  const since = repo.fork ? repo.created_at : null;
+  const query = `query($repo: String!, $cursor: String, $since: GitTimestamp) {
     repository(owner: "accordproject", name: $repo) {
       defaultBranchRef { target { ... on Commit {
-        history(first: 100, after: $cursor) {
+        history(first: 100, after: $cursor, since: $since) {
           pageInfo { hasNextPage endCursor }
-          nodes { authors(first: 100) { nodes { user { login } } } }
+          nodes { oid authors(first: 100) { nodes { user { login } } } }
         }
       } } }
     }
@@ -66,14 +97,14 @@ async function getRepoCommitAuthors(repo: string): Promise<string[]> {
       headers: {
         Authorization: `bearer ${process.env['GITHUB_PAT']}`
       },
-      body: JSON.stringify({ query, variables: { repo, cursor } })
+      body: JSON.stringify({ query, variables: { repo: repo.name, cursor, since } })
     });
     if (!response.ok) {
-      throw new Error(`Commit authors query for ${repo} failed: ${response.status} ${response.statusText}`);
+      throw new Error(`Commit authors query for ${repo.name} failed: ${response.status} ${response.statusText}`);
     }
     const { data, errors } = await response.json();
     if (errors) {
-      throw new Error(`Commit authors query for ${repo} failed: ${JSON.stringify(errors)}`);
+      throw new Error(`Commit authors query for ${repo.name} failed: ${JSON.stringify(errors)}`);
     }
     // An empty repository has no default branch
     const history = data.repository.defaultBranchRef?.target.history;
@@ -81,7 +112,8 @@ async function getRepoCommitAuthors(repo: string): Promise<string[]> {
       return logins;
     }
     // Authors whose email is not linked to a GitHub account have no user
-    logins.push(...history.nodes.flatMap(c => c.authors.nodes).filter(a => a.user).map(a => a.user.login));
+    const commits = history.nodes.filter(c => !forkCommits || forkCommits.has(c.oid));
+    logins.push(...commits.flatMap(c => c.authors.nodes).filter(a => a.user).map(a => a.user.login));
     if (!history.pageInfo.hasNextPage) {
       return logins;
     }
@@ -95,21 +127,25 @@ async function getRepoCommits(repo: any, since: string): Promise<[any, any[]]> {
 
 /**
  * Write the contributors to all Accord Project repositories,
- * including co-authors and excluding forks and bots,
+ * including co-authors and excluding bots,
  * in Helios Voting fomat to a CSV file:
  * github,<GH_USER_ID>
  * This file can then be uploaded to Helios Voting to create a
  * ballot via CSV upload.
  */
 async function writeContributorsToCsv() {
-  const repos = (await getRepos()).filter(repo => !repo.fork);
-  const names = new Set<string>();
+  const repos = await getRepos();
+  const names = new Set<string>(ADDITIONAL_CONTRIBUTORS);
   const excluded = new Set(AUTOMATION_ACCOUNTS);
   for (const repo of repos) {
     for (const contributor of await getRepoContributors(repo.name)) {
-      (contributor.type === 'Bot' ? excluded : names).add(contributor.login);
+      if (contributor.type === 'Bot') {
+        excluded.add(contributor.login);
+      } else if (!repo.fork) {
+        names.add(contributor.login);
+      }
     }
-    for (const login of await getRepoCommitAuthors(repo.name)) {
+    for (const login of await getRepoCommitAuthors(repo)) {
       names.add(login);
     }
   }
