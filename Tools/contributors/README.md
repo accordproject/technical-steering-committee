@@ -3,6 +3,12 @@
 This repo uses the GitHub API to retrieve all contributors to Accord Project repositories and then creates a CSV file containing a line for each contributor. This file can then be uploaded to 
 Helios Voting and used as the basis for defining the voters eligible for a ballot.
 
+The list includes commit authors and people credited with `Co-authored-by`. It excludes:
+
+- contributors to forked repositories only
+- bots, and the automation accounts listed in `AUTOMATION_ACCOUNTS` in `src/index.ts`
+- people whose commit email is not linked to a GitHub account
+
 ## Install
 
 Note that this code requires Node 17+.
