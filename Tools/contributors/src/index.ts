@@ -4,34 +4,44 @@ if(!process.env['GITHUB_PAT']) {
   throw new Error('GITHUB_PAT environment variable must be set to a user personal access token.')
 }
 
-async function getRepos() {
-  const response = await fetch("https://api.github.com/orgs/accordproject/repos", {
-    method: "GET",
-    headers: {
-      Authorization: `token ${process.env['GITHUB_PAT']}`
+/**
+ * Fetch every page of a GitHub API list
+ */
+async function getAll(path: string): Promise<any[]> {
+  const items = [];
+  const separator = path.includes('?') ? '&' : '?';
+  for (let page = 1; ; page++) {
+    const response = await fetch(`https://api.github.com/${path}${separator}per_page=100&page=${page}`, {
+      method: "GET",
+      headers: {
+        Authorization: `token ${process.env['GITHUB_PAT']}`
+      }
+    });
+    // GitHub returns 204 (contributors) or 409 (commits) for an empty repository
+    if (response.status === 204 || response.status === 409) {
+      return items;
     }
-  });
-  return await response.json();
+    if (!response.ok) {
+      throw new Error(`GET ${path} failed: ${response.status} ${response.statusText}`);
+    }
+    const batch = await response.json();
+    items.push(...batch);
+    if (batch.length < 100) {
+      return items;
+    }
+  }
+}
+
+async function getRepos() {
+  return getAll('orgs/accordproject/repos');
 }
 
 async function getRepoContributors(repo: string) {
-  const response = await fetch(`https://api.github.com/repos/accordproject/${repo}/stats/contributors`,  {
-    method: "GET",
-    headers: {
-      Authorization: `token ${process.env['GITHUB_PAT']}`
-    }
-  });
-  return await response.json();
+  return getAll(`repos/accordproject/${repo}/contributors`);
 }
 
-async function getRepoCommits(repo: any, since: string) {
-  const response = await fetch(`https://api.github.com/repos/accordproject/${repo.name}/commits?since=${since}`,  {
-    method: "GET",
-    headers: {
-      Authorization: `token ${process.env['GITHUB_PAT']}`
-    }
-  });
-  return [repo, await response.json()];
+async function getRepoCommits(repo: any, since: string): Promise<[any, any[]]> {
+  return [repo, await getAll(`repos/accordproject/${repo.name}/commits?since=${since}`)];
 }
 
 /**
@@ -43,9 +53,11 @@ async function getRepoCommits(repo: any, since: string) {
  */
 async function writeContributorsToCsv() {
   const repos = await getRepos();
-  const promises = repos.map(repo => getRepoContributors(repo.name));
-  const results = await Promise.all(promises);
-  const names = results.flatMap( r => r.map(c => c.author.login));
+  const results = [];
+  for (const repo of repos) {
+    results.push(await getRepoContributors(repo.name));
+  }
+  const names = results.flatMap( r => r.map(c => c.login));
   const uniq = [...new Set(names.sort())];
   const lines = uniq.map( githubId => `github,${githubId}`);
   fs.writeFileSync("contributors.csv", lines.join('\n'));
@@ -58,12 +70,19 @@ async function writeContributorsToCsv() {
  async function writeRecentCommitsToCsv() {
   const repos = await getRepos();
   const lastWeek = new Date(new Date().getTime() - 7 * 24 * 60 * 60 * 1000);
-  const promises = repos.map(repo => getRepoCommits(repo, lastWeek.toISOString()));
-  const results = await Promise.all(promises);
-  const names = results.flatMap(([repo, commits]) => commits.map(c => `${repo.full_name},${c.commit.message.split('\n')[0]},${c.author.login},${c.html_url}`));
+  const results: [any, any[]][] = [];
+  for (const repo of repos) {
+    results.push(await getRepoCommits(repo, lastWeek.toISOString()));
+  }
+  const names = results.flatMap(([repo, commits]) => commits.map(c => `${repo.full_name},${c.commit.message.split('\n')[0]},${c.author?.login ?? ''},${c.html_url}`));
   fs.writeFileSync("recentCommits.csv", names.join('\n'));
   console.log('Created file recentCommits.csv.');
 }
 
-writeRecentCommitsToCsv();
-writeContributorsToCsv();
+// Requests run one at a time to stay within GitHub's concurrent request limit
+async function main() {
+  await writeRecentCommitsToCsv();
+  await writeContributorsToCsv();
+}
+
+main();
