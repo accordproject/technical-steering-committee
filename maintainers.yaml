@@ -80,6 +80,7 @@ areas:
       - { github: dselman, name: Dan Selman, since: 2022-12 }   # created apap
       - { github: mttrbrts, name: Matt Roberts, since: 2025-04 }
       - { github: niallroche, name: Niall Roche, since: unknown }
+      - { github: JayDS22, name: Jay Guwalani, since: 2026-12, approved: "https://github.com/accordproject/technical-steering-committee/issues/83" }
 
   community:
     team: maintainers-community
